@@ -167,9 +167,11 @@ Then open `http://127.0.0.1:5500` in your browser. Keep the backend running in t
 - **Run instructions:** Start the backend and frontend using the steps above. The Gemini API key belongs in `Week 6,7/Backend/.env` as `GEMINI_API_KEY`; never commit `.env` or share the key.
 - **Prototype and principle feature:** Nesma reports that the prototype runs end to end on her machine and that the principle feature is working. This has not been independently reproduced here.
 - **UI screenshot:** The screenshot below shows the reading workspace with the Preferences drawer open. It documents the interface only; it does not show a live AI/model response.
-- **Live model result screenshot:** Pending a successful model request and a screenshot of the result.
+- **Live result screenshot:** The second screenshot below was uploaded by Nesma and shows the app with a simplified version of the sample text produced by the AI, next to the original text, with the control buttons (Show original, Undo, Restore original, Simpler, Closer to original, Shorter summary, Not what I wanted). A follow-up refinement request is shown still processing ("Processing Refined result with Gemini... Please wait"), so a finished refined result is not shown.
 
 ![Inclusive Reading Assistant UI with the Preferences drawer open](docs/Screenshot%202026-11-29%20195932.png)
+
+![Inclusive Reading Assistant showing an AI-simplified result with user control buttons; a refinement request is still processing](docs/Screenshot%202026-11-29%20200615.png)
 
 ## 6. API Documentation and Endpoints
 
