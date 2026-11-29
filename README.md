@@ -171,7 +171,7 @@ Then open `http://127.0.0.1:5500` in your browser. Keep the backend running in t
 
 ![Inclusive Reading Assistant UI with the Preferences drawer open](docs/Screenshot%202026-11-29%20195932.png)
 
-![Inclusive Reading Assistant showing an AI-simplified result with user control buttons; a refinement request is still processing](docs/Screenshot%202026-11-29%20200615.png)
+![Inclusive Reading Assistant showing an AI-simplified result with user control buttons; a refinement request is still processing](docs/checkpoint_principle.png)
 
 ## 6. API Documentation and Endpoints
 
