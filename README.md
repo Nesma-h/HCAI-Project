@@ -162,6 +162,15 @@ python -m http.server 5500
 
 Then open `http://127.0.0.1:5500` in your browser. Keep the backend running in the first terminal.
 
+### Checkpoint status
+
+- **Run instructions:** Start the backend and frontend using the steps above. The Gemini API key belongs in `Week 6,7/Backend/.env` as `GEMINI_API_KEY`; never commit `.env` or share the key.
+- **Prototype and principle feature:** Nesma reports that the prototype runs end to end on her machine and that the principle feature is working. This has not been independently reproduced here.
+- **UI screenshot:** The screenshot below shows the reading workspace with the Preferences drawer open. It documents the interface only; it does not show a live AI/model response.
+- **Live model result screenshot:** Pending a successful model request and a screenshot of the result.
+
+![Inclusive Reading Assistant UI with the Preferences drawer open](docs/Screenshot%202026-11-29%20195932.png)
+
 ## 6. API Documentation and Endpoints
 
 Interactive API documentation is available through Swagger UI:
