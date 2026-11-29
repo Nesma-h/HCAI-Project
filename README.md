@@ -68,23 +68,20 @@ The current implementation includes a FastAPI backend connected to Google's Gemi
 | Hugging Face Datasets | WikiLarge dataset access |
 | Evaluate / SARI | Text simplification evaluation |
 
-## 4. Backend Structure
+## 4. Backend and frontend structure
+
+The current Milestone 4 implementation is in `Week 6,7/Backend` and `Week 6,7/Frontend`:
 
 ```text
-backend/
-└── Inclusive_Reading_Backend/
-    ├── main.py
-    ├── requirements.txt
-    ├── .gitignore
-    └── evaluation/
-        ├── load_dataset.py
-        ├── prepare_sample.py
-        ├── run_evaluation.py
-        ├── calculate_sari.py
-        └── results/
-            ├── evaluation_sample.json
-            ├── model_outputs.json
-            └── sari_results.json
+Week 6,7/
+├── Backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── .env.example
+└── Frontend/
+    ├── index.html
+    ├── app.js
+    └── styles.css
 ```
 
 ### Main Backend Components
@@ -108,10 +105,10 @@ git clone https://github.com/Nesma-h/HCAI-Project.git
 cd HCAI-Project
 ```
 
-### Step 2: Navigate to the Backend
+### Step 2: Navigate to the current Backend
 
 ```bash
-cd backend/Inclusive_Reading_Backend
+cd "Week 6,7/Backend"
 ```
 
 ### Step 3: Create a Virtual Environment
@@ -140,9 +137,9 @@ Create a `.env` file in the backend directory:
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Replace `your_api_key_here` with your own Gemini API key.
+Replace `your_api_key_here` with your own Gemini API key. The current implementation reads `GEMINI_API_KEY` from a `.env` file in `Week 6,7/Backend`.
 
-**Important:** Never upload your `.env` file or expose your API key publicly.
+**Important:** Never upload your `.env` file or expose your API key publicly. This repository's `.env.example` contains a placeholder only.
 
 ### Step 6: Run the Backend
 
@@ -153,6 +150,17 @@ uvicorn main:app --reload
 The API will be available locally at:
 
 `http://127.0.0.1:8000`
+
+### Step 7: Open the frontend
+
+In a second terminal, start a static server from the frontend folder:
+
+```bash
+cd "Week 6,7/Frontend"
+python -m http.server 5500
+```
+
+Then open `http://127.0.0.1:5500` in your browser. Keep the backend running in the first terminal.
 
 ## 6. API Documentation and Endpoints
 
