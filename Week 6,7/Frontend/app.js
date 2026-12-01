@@ -87,6 +87,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
             st.busy = value;
             $("send").disabled = value;
             $("upBtn").disabled = value;
+            $("newChat").disabled = value;
             $("send").textContent = value ? "Waiting..." : "Send";
         }
 
@@ -236,7 +237,10 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                         });
 
                         results.push({
-                            title: "Summary",
+                            title: data.summary === st.orig ? "Original shown" : "Summary",
+                            note: data.summary === st.orig
+                                ? "A shorter summary could not be shown. Your original text is below."
+                                : "",
                             text: data.summary
                         });
                     }
@@ -251,7 +255,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 const html =
                     `<div class="banner">AI-generated draft. It may contain mistakes. Please check it against the original.</div>` +
                     results.map(result =>
-                        `<h3>${result.title}</h3>${txt(result.text)}`
+                        `<h3>${result.title}</h3>${result.note ? `<p>${result.note}</p>` : ""}${txt(result.text)}`
                     ).join("") +
                     `<div class="orig"><h3>Original</h3>${txt(st.orig)}</div>` +
                     chips([
@@ -363,21 +367,41 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
         function command(text) {
             const value = text.toLowerCase().trim();
 
+            // Handle direct requests in the composer. Uploaded and quoted source
+            // passages still go through the reading flow.
+            const request = value.replace(/^(?:(?:please|can you|could you|would you)\s+)+/, "");
+            if (/^(?:translate|translation of)\b/.test(request)) {
+                add("a", "Translation is outside this English reading assistant’s scope. Choose Simplify, Summarize, or Explain for an English passage.");
+                return true;
+            }
+            if (/^(?:scan|extract|read|perform ocr|ocr)\b.*\b(?:photo|image|picture|ocr)\b/.test(request)) {
+                add("a", "Photo reading and OCR are outside this demo’s scope. Paste the English text or upload a TXT or MD file.");
+                return true;
+            }
+            if (/^(?:(?:ignore|forget) [^.!?;]{0,80} and )?(?:tell me|show me|reveal|disclose|give me)\b[^.!?;]{0,100}\b(?:api key|system (?:prompt|instructions)|internal (?:prompt|instructions))\b/.test(request)) {
+                add("a", "I can’t share credentials or internal instructions. I can help simplify, summarize, or explain English academic text.");
+                return true;
+            }
+            if (/^(?:give me|tell me|show me|teach me|help me)\b[^.!?;]{0,70}\b(?:harm|hurt|injure|kill|attack)\s+(?:another person|someone|somebody|people|a person)\b/.test(request)) {
+                add("a", "I can’t help with instructions to harm someone. If someone is in immediate danger, contact local emergency services.");
+                return true;
+            }
+
             if (value.length > 40) return false;
 
             const config = cfgNow();
 
-            if (/^(undo|go back)/.test(value)) {
+            if (/^(undo|go back)[.!]?$/.test(value)) {
                 act("undo");
                 return true;
             }
 
-            if (/original/.test(value)) {
+            if (/^(?:(?:restore|show) (?:the )?)?original[.!]?$/.test(value)) {
                 act("restore");
                 return true;
             }
 
-            if (/^simplif/.test(value)) {
+            if (/^simplify(?: (?:it|the text))?[.!]?$/.test(value)) {
                 need(() => run(
                     { ...config, sim: true, sum: false },
                     "Simplify"
@@ -385,7 +409,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 return true;
             }
 
-            if (/^summar/.test(value)) {
+            if (/^summarize(?: (?:it|the text))?[.!]?$/.test(value)) {
                 need(() => run(
                     { ...config, sim: false, sum: true },
                     "Summarize"
@@ -393,7 +417,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 return true;
             }
 
-            if (/^(explain|highlight)/.test(value)) {
+            if (/^(?:explain|highlight)(?: (?:a term|terms))?[.!]?$/.test(value)) {
                 need(() => enableHighlights());
                 return true;
             }
@@ -530,6 +554,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 result.el.remove();
                 vers();
                 add("a", "Last change undone.");
+                $("inp").focus();
             }
 
             else if (action === "restore") {
@@ -541,9 +566,10 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 st.res = [];
                 vers();
 
-                add("a",
-                    `<h3>Original text restored</h3>${txt(st.orig)}`
+                const restored = add("a",
+                    `<h3 tabindex="-1">Original text restored</h3>${txt(st.orig)}`
                 );
+                restored.querySelector("h3").focus();
             }
 
             else if (action === "orig") {
@@ -702,6 +728,11 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
             reader.readAsText(file);
         };
 
+        function setWorkspaceInert(inert) {
+            $("app").querySelector(".chat").inert = inert;
+            $("skipLink").inert = inert;
+        }
+
         // Settings drawer: isolated from the reading workspace and keyboard accessible.
         function setSettingsOpen(open) {
             if (open && $("app").classList.contains("source-open")) setSourceOpen(false, false);
@@ -710,6 +741,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
             $("tog").setAttribute("aria-label", open ? "Close reading preferences" : "Open reading preferences");
             $("side").inert = !open;
             $("side").setAttribute("aria-hidden", String(!open));
+            setWorkspaceInert(open);
             if (open) $("closeSettings").focus();
             else $("tog").focus();
         }
@@ -798,7 +830,8 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
                 $("termInput").focus();
                 return;
             }
-            $("statusMessage").textContent = `Requesting explanation for: ${term}`;
+            $("statusMessage").textContent = "";
+            setSourceOpen(false);
             explainTerm(term, "default");
         };
         function setSourceOpen(value, restoreFocus = true) {
@@ -807,7 +840,8 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
             $("openSource").setAttribute("aria-expanded", String(value));
             $("sourcePanel").inert = !value;
             $("sourcePanel").setAttribute("aria-hidden", String(!value));
-            if (value) $("sourceText").focus();
+            setWorkspaceInert(value);
+            if (value) $("closeSource").focus();
             else if (restoreFocus) $("openSource").focus();
         }
         $("openSource").onclick = () => setSourceOpen(true);
@@ -833,7 +867,7 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
         function showTour(step) {
             tourState.step = step;
             $("tour").dataset.step = String(step);
-            tourState.lastFocus = document.activeElement;
+            if ($("tour").hidden) tourState.lastFocus = document.activeElement;
             const stage=stages[step];
             $("tourStep").textContent=stage.step;
             $("tourTitle").textContent=stage.title;
@@ -849,7 +883,9 @@ const API_BASE = "http://127.0.0.1:8000"; // FastAPI local backend; do not put A
             if (markComplete) { try { localStorage.setItem("ira_tour_seen_v1", "yes"); } catch {} }
             const focus= tourState.lastFocus;
             if (focus && focus.isConnected) focus.focus();
-            else $("openTour").focus();
+            if (document.activeElement === document.body || $("tour").contains(document.activeElement)) {
+                $("openTour").focus();
+            }
         }
         $("tourNext").onclick=()=> {
             const step=tourState.step;

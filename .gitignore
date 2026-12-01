@@ -1,0 +1,9 @@
+# Local credentials and Python tooling
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]

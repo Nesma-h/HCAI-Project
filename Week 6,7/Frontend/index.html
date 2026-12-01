@@ -9,9 +9,9 @@
 </head>
 
 <body>
-    <a class="skip-link" href="#inp">Skip to reading input</a>
     <div class="app" id="app">
-        <button class="drawer-backdrop" id="settingsBackdrop" aria-label="Close reading preferences" type="button" tabindex="-1"></button>
+        <a class="skip-link" id="skipLink" href="#inp">Skip to reading input</a>
+        <button class="drawer-backdrop" id="settingsBackdrop" aria-hidden="true" type="button" tabindex="-1"></button>
         <aside id="side" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
             <div class="settings-head">
                 <div><span class="settings-kicker">PERSONALISE YOUR READING</span><h2 id="settingsTitle">Preferences</h2></div>
@@ -70,7 +70,6 @@
             <main id="msgs" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions" aria-atomic="false">
                 <div class="wrap" id="wrap"></div>
             </main>
-            <div id="statusMessage" role="status" aria-live="polite" aria-atomic="true"></div>
             <div class="comp">
                 <div class="cbox">
                     <button class="ic attachment" id="upBtn" aria-label="Upload TXT or MD file" title="Upload TXT or MD file"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m20.3 11.7-8.5 8.5a5 5 0 0 1-7.1-7.1L13 4.8a3.3 3.3 0 0 1 4.7 4.7L9.3 17.9a1.6 1.6 0 0 1-2.3-2.3l7.7-7.7"/></svg></button>
@@ -82,7 +81,7 @@
                 <div class="composer-foot"><span>AI can make mistakes. Always compare with the original.</span></div>
             </div>
         </div>
-        <button class="source-backdrop" id="sourceBackdrop" aria-label="Close original text panel" type="button" tabindex="-1"></button>
+        <button class="source-backdrop" id="sourceBackdrop" aria-hidden="true" type="button" tabindex="-1"></button>
         <section class="source-panel" id="sourcePanel" role="dialog" aria-modal="true" aria-labelledby="sourceTitle" aria-hidden="true" inert>
             <div class="source-heading"><div><div class="eyebrow">ORIGINAL DOCUMENT</div>
               <h2 id="sourceTitle">Original &amp; explain</h2>
@@ -93,7 +92,8 @@
             <label for="termInput">Explain a word or phrase</label>
               <input type="text" id="termInput" placeholder="Type or select a phrase from the original" autocomplete="off" aria-describedby="termHint">
               <div class="source-actions"><button class="primary" id="explainSelection" type="button">Explain selected phrase</button></div>
-              <p class="hint" id="termHint">Select a phrase above, then click Explain. Nothing runs automatically.</p></div>
+              <p class="hint" id="termHint">Select a phrase above, then click Explain. Nothing runs automatically.</p>
+              <p id="statusMessage" role="status" aria-live="polite" aria-atomic="true"></p></div>
         </section>
     </div>
     <div id="tour" hidden role="presentation">
