@@ -192,7 +192,7 @@ def test_placeholder_api_key_counts_as_missing(monkeypatch):
     assert error.value.status_code == 503
 
 
-def test_api_failure_hides_internal_details(monkeypatch, with_key):
+def test_api_failure_hides_internal_details(monkeypatch, with_key, caplog):
     def boom(api_key, prompt):
         raise RuntimeError("internal detail test-key-123")
 
@@ -202,6 +202,7 @@ def test_api_failure_hides_internal_details(monkeypatch, with_key):
     assert error.value.status_code == 502
     assert "test-key-123" not in error.value.detail
     assert "internal detail" not in error.value.detail
+    assert "test-key-123" not in caplog.text
 
 
 def test_timeout(monkeypatch, with_key):
