@@ -238,7 +238,7 @@ Evaluation scripts and generated results are available in `Week 6,7/evaluation/`
 | WikiLarge pilot evaluation | Completed |
 | Frontend interface | Implemented in `Week 6,7/Frontend` |
 | Frontend-backend integration | Local HTTP connection, error handling and simulated-provider user control verified |
-| Milestone 4 live model quality | Requires an authenticated provider run and semantic review |
+| Milestone 4 live model quality | Completed 06 Dec 2026: all 40 Week 6-7 cases run with a live Gemini key, 33 pass, 4 partial, 3 fail. The failures and partials are recorded as observed, with the five worst listed, in the Milestone 4 Test Results workbook |
 
 ## 9. What this project does not do
 
