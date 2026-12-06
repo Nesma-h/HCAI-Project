@@ -67,3 +67,21 @@ def test_openapi_documents_errors_and_response_models():
         for status in ("200", "400", "422", "502", "503", "504"):
             assert status in responses
         assert "schema" in responses["200"]["content"]["application/json"]
+
+
+@pytest.mark.parametrize(
+    "source, generated, expected",
+    [
+        (TEXT, "Working memory can hold only a limited amount of new information at once.", TEXT),
+        (TEXT, "New facts take space in working memory.", TEXT),
+        (TEXT, "Working memory is limited.", "Working memory is limited."),
+    ],
+)
+def test_short_summary_keeps_source_if_generated_text_is_not_shorter(
+    monkeypatch, source, generated, expected
+):
+    monkeypatch.setattr(main, "generate_with_gemini", lambda prompt: generated)
+    response = client.post("/summarize", json={"text": source, "length": 1, "user_action": True})
+    assert response.status_code == 200
+    assert response.json()["summary"] == expected
+    assert response.json()["original_text"] == source

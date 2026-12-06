@@ -16,11 +16,14 @@ Academic materials often contain complex vocabulary, long sentences, and difficu
 
 ### Design Principle: User Control and Agency
 
-The system follows a user-centered interaction principle:
+The project ladder is **Inform → Explain → Control → Feedback**.
 
-- AI actions require an explicit user action.
-- The original text remains available to the user.
-- AI-generated content is presented as assistance, not as a replacement for the original material.
+- **Inform** opens with supported functions and input formats. The first tour uses a labelled static example.
+- **Explain** identifies generated results as drafts and prompts readers to compare them with the source.
+- **Control** requires an explicit action and a JSON Boolean `user_action: true`. Pasting, loading a file, highlighting and changing preferences make no Gemini request.
+- **Feedback** keeps the original available and gives readers Show Original, Undo, Restore Original and an explicit Retry. The source is kept in the current session. A new session or reload clears it.
+
+The existing source and preferences drawers keep settings out of the main reading flow. Their names, focus handling and Escape dismissal are available from the keyboard.
 
 ## 2. System Architecture
 
@@ -88,14 +91,14 @@ Week 6,7/
 
 - `main.py`: Defines the FastAPI application, API endpoints, request validation, and Gemini integration.
 - `requirements.txt`: Contains the backend runtime dependencies.
-- `evaluation/`: Contains the dataset preparation, model evaluation, and evaluation results.
+- `Week 6,7/evaluation/`: Contains historical dataset preparation, evaluation scripts and results.
 
 ## 5. Getting Started
 
 ### Prerequisites
 
 - Python 3.10 or later
-- A Google Gemini API key
+- A Google Gemini API key for live AI responses
 - Git
 
 ### Step 1: Clone the Repository
@@ -114,37 +117,30 @@ cd "Week 6,7/Backend"
 ### Step 3: Create a Virtual Environment
 
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate it on macOS/Linux with `source .venv/bin/activate` or in Windows PowerShell with `.\.venv\Scripts\Activate.ps1`.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### Step 4: Install Dependencies
+### Step 4: Install dependencies and run tests
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
 ```
 
-### Step 5: Configure Environment Variables
+For runtime only, install `requirements.txt`. The automated suite uses simulated model results and does not need a key.
 
-Create a `.env` file in the backend directory:
+### Step 5: Configure Gemini for live responses
 
-```env
-GEMINI_API_KEY=your_api_key_here
-```
+Copy `.env.example` to `.env` in this backend directory. Set `GEMINI_API_KEY` in the ignored file or inject it as a private environment variable. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite` and accepts an override available to your Gemini account. Optional `GEMINI_TIMEOUT_SECONDS` and `ALLOWED_ORIGINS` are described in `.env.example`. Keep keys out of source files, the frontend, logs and screenshots.
 
-Replace `your_api_key_here` with your own Gemini API key. The current implementation reads `GEMINI_API_KEY` from a `.env` file in `Week 6,7/Backend`.
-
-**Important:** Never upload your `.env` file or expose your API key publicly. This repository's `.env.example` contains a placeholder only.
+Both services start without a key. A reading request that requires Gemini returns HTTP 503 with a visible error and Retry while the original remains available.
 
 ### Step 6: Run the Backend
 
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 The API will be available locally at:
@@ -153,19 +149,20 @@ The API will be available locally at:
 
 ### Step 7: Open the frontend
 
-In a second terminal, start a static server from the frontend folder:
+In a second terminal at the repository root, start a static server from the frontend folder:
 
 ```bash
 cd "Week 6,7/Frontend"
-python -m http.server 5500
+python -m http.server 5500 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:5500` in your browser. Keep the backend running in the first terminal.
 
-### Checkpoint status
+For a live connectivity smoke check, use a terminal in `Week 6,7/Backend` and run `python scripts/live_smoke.py http://127.0.0.1:8000`. This checks the API response contract. Score the returned text against the checked-in Week 6–7 Test Set for meaning, qualifiers and factual accuracy.
 
-- **Run instructions:** Start the backend and frontend using the steps above. The Gemini API key belongs in `Week 6,7/Backend/.env` as `GEMINI_API_KEY`; never commit `.env` or share the key.
-- **Prototype and principle feature:** Nesma reports that the prototype runs end to end on her machine and that the principle feature is working. This has not been independently reproduced here.
+### Team checkpoint evidence
+
+- **Prototype and principle feature:** Nesma reported a working local Gemini integration. The screenshot below is historical team evidence. The Milestone 4 audit verified local startup and UI workflows with an explicitly simulated provider.
 - **UI screenshot:** The screenshot below shows the reading workspace with the Preferences drawer open. It documents the interface only; it does not show a live AI/model response.
 - **Live result screenshot:** The second screenshot below was uploaded by Nesma and shows the app with a simplified version of the sample text produced by the AI, next to the original text, with the control buttons (Show original, Undo, Restore original, Simpler, Closer to original, Shorter summary, Not what I wanted). A follow-up refinement request is shown still processing ("Processing Refined result with Gemini... Please wait"), so a finished refined result is not shown.
 
@@ -204,7 +201,10 @@ The backend validates incoming requests:
 - Empty or whitespace-only text is rejected.
 - Text exceeding the configured 12,000-character limit is rejected.
 - Requests with `user_action` set to `false` are rejected.
-- AI generation failures are handled through API error responses.
+- AI generation failures are handled through API error responses. Errors are surfaced in the chat with a retry or academic support guidance.
+- An Explain term must occur in the passage. With no term, the API explains the passage. For Week 6–7 cases TS-015 and TS-032, the prompt uses “random assignment” while the source describes it with different wording. The API rejects those exact requests. In the UI, select the phrase that appears in the source.
+- For a source under 40 words, an equally long or longer generated summary is replaced by the original. The interface identifies this fallback.
+- Input supports English passages and TXT/MD uploads. PDF, Word, images, OCR, translation and independent fact verification are outside the current scope. The chat has limited handling of direct unsupported or unsafe commands. Read generated output critically and compare it with the source.
 
 ## 7. Model Evaluation
 
@@ -223,7 +223,7 @@ SARI is an evaluation metric commonly used for text simplification. It measures 
 
 **Evaluation Note:** This is an initial pilot evaluation, not a comprehensive assessment. Since WikiLarge mainly contains general Wikipedia text, further evaluation on academic passages and manual assessment of readability and meaning preservation are needed.
 
-Evaluation scripts and generated results are available in the `evaluation/` directory.
+Evaluation scripts and generated results are available in `Week 6,7/evaluation/`.
 
 ## 8. Implementation Status
 
@@ -236,16 +236,29 @@ Evaluation scripts and generated results are available in the `evaluation/` dire
 | Request validation | Implemented and tested |
 | Gemini integration | Implemented |
 | WikiLarge pilot evaluation | Completed |
-| Frontend interface | Pending |
-| Frontend-backend integration | Pending |
+| Frontend interface | Implemented in `Week 6,7/Frontend` |
+| Frontend-backend integration | Local HTTP connection, error handling and simulated-provider user control verified |
+| Milestone 4 live model quality | Requires an authenticated provider run and semantic review |
 
-## 9. Backend Demonstration
+## 9. What this project does not do
+
+- It only works on English academic text. Translation into another language is refused on purpose.
+- It takes pasted text or a `.txt` / `.md` file. PDF, Word, photo and OCR input are not supported.
+- It does not check facts and cannot verify the original source. Every AI result is a draft and can be wrong; the original text stays on screen so it can be compared.
+- The backend is stateless. It does not store, save or share the text that is pasted.
+- There are no accounts, no saved history and no sharing between users. Reloading the page clears the session.
+- One request per user action. No streaming, and nothing runs automatically.
+- Explain works only on a term that already appears in the supplied text.
+- Only three operations exist: Simplify, Summarize, Explain. There is no general chat and no document question answering.
+- It needs a Google Gemini API key supplied by whoever runs it. Without a valid key the app returns a clear configuration error instead of a result.
+
+## 10. Backend Demonstration
 
 Watch the backend demonstration video, showcasing the API endpoints and their responses:
 
 [Watch the Backend Demo on Google Drive](https://drive.google.com/drive/folders/1PrXm_n6Lh8fk0Nygxikit38mTvwqyHli?usp=sharing)
 
-## 10. Repository
+## 11. Repository
 
 GitHub Repository:
 
